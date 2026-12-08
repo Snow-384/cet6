@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六级词汇自测</title>
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#F2F3EF;
+    --card:#FCFCFA;
+    --ink:#1B1E1B;
+    --muted:#6A716B;
+    --rule:#D8DCD3;
+    --rule-strong:#BFC5BA;
+    --accent:#2B3E66;
+    --accent-soft:#E8EBF2;
+    --right:#2F7D5B;
+    --right-bg:#E9F3ED;
+    --wrong:#B23A32;
+    --wrong-bg:#F8EBE9;
+    --sans:"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Songti SC","SimSun",serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 18px 80px;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+
+  /* 顶部 */
+  .top{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:16px;padding-bottom:12px;border-bottom:1.5px solid var(--ink);
+    margin-bottom:22px;
+  }
+  .top h1{
+    font-family:var(--serif);font-size:21px;font-weight:600;
+    letter-spacing:.02em;margin:0;
+  }
+  .top .sub{margin:2px 0 0;color:var(--muted);font-size:12.5px;}
+
+  /* 卡片 */
+  .card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:3px;
+    padding:24px 26px;
+    box-shadow:0 1px 0 rgba(27,30,27,.03);
+  }
+  .hidden{display:none !important;}
+  /* hidden 属性要压过下面那些 display:flex / inline-flex，否则抽屉关不掉 */
+  [hidden]{display:none !important;}
+
+  /* 设置 */
+  .field{margin-bottom:20px;}
+  .label{
+    font-size:12.5px;color:var(--muted);margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .row2{display:flex;gap:28px;flex-wrap:wrap;}
+  .row2 .field{flex:1 1 180px;}
+  .pills{display:flex;flex-wrap:wrap;gap:7px;}
+  .pill{
+    font:inherit;font-size:13px;
+    padding:5px 11px;border-radius:2px;cursor:pointer;
+    background:transparent;color:var(--ink);
+    border:1px solid var(--rule-strong);
+    transition:background .12s,border-color .12s;
+  }
+  .pill:hover{border-color:var(--accent);}
+  .pill[aria-pressed="true"]{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+  }
+  .seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:2px;overflow:hidden;}
+  .seg button{
+    font:inherit;font-size:13.5px;padding:6px 14px;cursor:pointer;
+    background:transparent;border:0;border-right:1px solid var(--rule-strong);color:var(--ink);
+  }
+  .seg button:last-child{border-right:0;}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;}
+
+  .primary{
+    font:inherit;font-size:14.5px;cursor:pointer;
+    background:var(--accent);color:#fff;border:1px solid var(--accent);
+    border-radius:2px;padding:10px 22px;
+  }
+  .primary:hover{background:#22314f;}
+  .ghost{
+    font:inherit;font-size:13.5px;cursor:pointer;
+    background:transparent;color:var(--ink);
+    border:1px solid var(--rule-strong);border-radius:2px;padding:8px 14px;
+  }
+  .ghost:hover{border-color:var(--accent);color:var(--accent);}
+  .small{padding:5px 11px;font-size:12.5px;}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  #start{width:100%;margin-top:4px;}
+  .tip{margin:14px 0 0;color:var(--muted);font-size:12px;}
+
+  /* 答题头 */
+  .qhead{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .bar{height:2px;background:var(--rule);margin:9px 0 34px;overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease;}
+
+  .prompt{text-align:center;margin-bottom:32px;}
+  .word{
+    font-family:var(--serif);font-size:46px;line-height:1.2;
+    letter-spacing:.005em;word-break:break-word;
+  }
+  .word.cn{font-size:27px;line-height:1.45;}
+  .promptSub{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    color:var(--muted);font-size:14px;margin-top:9px;min-height:26px;
+  }
+  .icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;padding:0;cursor:pointer;
+    background:transparent;border:1px solid var(--rule-strong);
+    border-radius:50%;color:var(--muted);
+  }
+  .icon:hover{color:var(--accent);border-color:var(--accent);}
+
+  /* 选项 */
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .opt{
+    display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+    font:inherit;font-size:15.5px;color:var(--ink);
+    background:transparent;border:1px solid var(--rule-strong);border-radius:2px;
+    padding:11px 14px;cursor:pointer;
+    transition:background .1s,border-color .1s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);}
+  .opt:disabled{cursor:default;}
+  .letter{
+    flex:none;width:23px;height:23px;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--rule-strong);border-radius:2px;
+    font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .otext{flex:1;}
+  .opt.right{border-color:var(--right);background:var(--right-bg);}
+  .opt.right .letter{border-color:var(--right);color:var(--right);}
+  .opt.wrong{border-color:var(--wrong);background:var(--wrong-bg);}
+  .opt.wrong .letter{border-color:var(--wrong);color:var(--wrong);}
+  .opt.right .otext,.opt.wrong .otext{font-weight:600;}
+
+  /* 揭示 */
+  .reveal{
+    margin-top:18px;padding:12px 14px;border-left:2px solid var(--rule-strong);
+    background:#F6F6F2;font-size:13.5px;color:#3B403A;
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
+  }
+  .reveal.ok{border-left-color:var(--right);}
+  .reveal.no{border-left-color:var(--wrong);}
+  .reveal b{font-family:var(--serif);font-size:16px;font-weight:600;}
+  .reveal .ipa{color:var(--muted);font-size:12.5px;}
+  .reveal .mb{color:#3B403A;}
+  .reveal em{font-style:normal;color:var(--muted);width:100%;font-size:13px;}
+
+  .qfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;}
+  kbd{
+    font:inherit;font-size:11px;padding:1px 5px;margin-left:6px;
+    border:1px solid rgba(255,255,255,.45);border-radius:2px;opacity:.85;
+  }
+
+  /* 结果 */
+  .score{text-align:center;padding:10px 0 26px;border-bottom:1px solid var(--rule);margin-bottom:22px;}
+  .scoreNum{
+    font-family:var(--serif);font-size:64px;line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .scoreMeta{color:var(--muted);font-size:13px;margin-top:10px;}
+
+  /* 错词列表 */
+  .wrongList{display:flex;flex-direction:column;gap:0;}
+  .wrow{
+    display:flex;align-items:center;gap:12px;
+    padding:10px 0;border-bottom:1px solid var(--rule);
+  }
+  .wrow:last-child{border-bottom:0;}
+  .wword{font-family:var(--serif);font-size:16.5px;min-width:150px;}
+  .wmean{flex:1;font-size:13.5px;color:#3B403A;}
+  .empty{color:var(--muted);font-size:13.5px;padding:10px 0;}
+
+  /* 抽屉 */
+  .drawer{
+    position:fixed;inset:0;background:rgba(27,30,27,.28);
+    display:flex;justify-content:flex-end;z-index:20;
+  }
+  .drawerPanel{
+    background:var(--card);width:min(430px,100%);height:100%;
+    padding:22px 24px;overflow-y:auto;
+    display:flex;flex-direction:column;
+    border-left:1px solid var(--rule);
+  }
+  .drawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  .drawerHead h2{font-family:var(--serif);font-size:18px;font-weight:600;margin:0;}
+  #wrongList{flex:1;margin:14px 0;}
+  #drillWrong{width:100%;}
+  #wrongBadge{
+    display:inline-block;min-width:17px;padding:0 4px;margin-left:2px;
+    background:var(--accent);color:#fff;border-radius:9px;
+    font-size:11px;line-height:17px;text-align:center;font-variant-numeric:tabular-nums;
+  }
+
+  @media (max-width:620px){
+    body{padding:20px 13px 60px;}
+    .card{padding:20px 17px;}
+    .word{font-size:34px;}
+    .word.cn{font-size:21px;}
+    .scoreNum{font-size:52px;}
+    .wword{min-width:110px;}
+    .qfoot{flex-wrap:wrap;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>六级词汇自测</h1>
+      <p class="sub" id="corpusNote">600 词 · 12 组</p>
+    </div>
+    <button id="openWrong" class="ghost small" type="button">错词本<span id="wrongBadge">0</span></button>
+  </header>
+
+  <section id="setup" class="card">
+    <div class="field">
+      <div class="label">范围</div>
+      <div id="groups" class="pills"></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <div class="label">测法</div>
+        <div class="seg" id="modes" role="group" aria-label="测法">
+          <button type="button" data-mode="en2cn" aria-pressed="true">英 → 中</button>
+          <button type="button" data-mode="cn2en" aria-pressed="false">中 → 英</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">这次做几题</div>
+        <div class="seg" id="counts" role="group" aria-label="题数">
+          <button type="button" data-count="10" aria-pressed="false">10</button>
+          <button type="button" data-count="20" aria-pressed="true">20</button>
+          <button type="button" data-count="50" aria-pressed="false">50</button>
+        </div>
+      </div>
+    </div>
+    <button id="start" class="primary" type="button">开始自测</button>
+    <p class="tip">键盘：1–4 选答案，空格下一题，S 发音。答完一题会显示常用搭配。</p>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="qhead">
+      <span id="qnum">第 1 / 20 题</span>
+      <span id="tally">正确 0 · 错 0</span>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+
+    <div class="prompt">
+      <div id="promptWord" class="word"></div>
+      <div class="promptSub">
+        <span id="promptSub"></span>
+        <button id="speak" class="icon" type="button" aria-label="朗读这个单词" title="朗读 (S)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9.5v5h3.6L13 18V6L7.6 9.5H4z" fill="currentColor"/><path d="M16.4 8.9a4.6 4.6 0 0 1 0 6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="options" class="options" role="group" aria-label="选项"></div>
+
+    <div id="reveal" class="reveal" aria-live="polite" hidden></div>
+
+    <div class="qfoot">
+      <button id="quit" class="ghost small" type="button">结束本组</button>
+      <button id="next" class="primary" type="button" hidden>下一题<kbd>空格</kbd></button>
+    </div>
+  </section>
+
+  <section id="result" class="card hidden">
+    <div class="score">
+      <div id="scoreNum" class="scoreNum">0%</div>
+      <div id="scoreMeta" class="scoreMeta"></div>
+    </div>
+    <div id="resultList" class="wrongList"></div>
+    <div class="qfoot">
+      <button id="again" class="primary" type="button">再来一组</button>
+      <button id="retryWrong" class="ghost" type="button" hidden>只刷错词</button>
+      <button id="backSetup" class="ghost" type="button">改设置</button>
+    </div>
+  </section>
+</div>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawerPanel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawerHead">
+      <h2 id="drawerTitle">错词本</h2>
+      <button id="closeDrawer" class="icon" type="button" aria-label="关闭">✕</button>
+    </div>
+    <p class="tip">这次打开页面后答错的词，刷新或关掉页面就清空。</p>
+    <div id="wrongList" class="wrongList"></div>
+    <button id="drillWrong" class="primary" type="button">只刷这些词</button>
+  </div>
+</div>
+
+<script>
+/* ---------- 词库 ---------- */
+const RAW = [
+["abandon","əˈbændən","v. 放弃；抛弃","abandon the plan 放弃计划"],
+["abolish","əˈbɒlɪʃ","v. 废除，取消","abolish slavery 废除奴隶制"],
+["abrupt","əˈbrʌpt","adj. 突然的；生硬的","an abrupt turn 急转弯"],
+["absurd","əbˈsɜːd","adj. 荒谬的","an absurd idea 荒谬的想法"],
+["abundance","əˈbʌndəns","n. 丰富，充裕","in abundance 大量地"],
+["accelerate","əkˈseləreɪt","v. 加速","accelerate growth 加速增长"],
+["accessible","əkˈsesəbl","adj. 可接近的；易得到的","accessible to all 人人可用"],
+["accommodate","əˈkɒmədeɪt","v. 容纳；适应","accommodate guests 接待客人"],
+["accumulate","əˈkjuːmjəleɪt","v. 积累","accumulate wealth 积累财富"],
+["acknowledge","əkˈnɒlɪdʒ","v. 承认；致谢","acknowledge the fact 承认事实"],
+["acquire","əˈkwaɪə","v. 获得；学到","acquire skills 获得技能"],
+["acute","əˈkjuːt","adj. 敏锐的；严重的","acute pain 剧痛"],
+["adapt","əˈdæpt","v. 适应；改编","adapt to change 适应变化"],
+["adequate","ˈædɪkwət","adj. 足够的","adequate supply 充足供应"],
+["adhere","ədˈhɪə","v. 坚持；粘附","adhere to rules 遵守规则"],
+["adjacent","əˈdʒeɪsnt","adj. 邻近的","adjacent rooms 相邻房间"],
+["administer","ədˈmɪnɪstə","v. 管理；实施","administer a test 主持考试"],
+["adolescent","ˌædəˈlesnt","n. 青少年 adj. 青春期的","adolescent behaviour 青春期行为"],
+["advocate","ˈædvəkeɪt","v. 提倡 n. 拥护者","advocate reform 主张改革"],
+["aesthetic","iːsˈθetɪk","adj. 审美的","aesthetic value 审美价值"],
+["aggravate","ˈæɡrəveɪt","v. 加重；恶化","aggravate the problem 使问题恶化"],
+["aggressive","əˈɡresɪv","adj. 好斗的；积极进取的","aggressive marketing 强势营销"],
+["alleviate","əˈliːvieɪt","v. 减轻","alleviate stress 缓解压力"],
+["alliance","əˈlaɪəns","n. 联盟","form an alliance 结成联盟"],
+["allocate","ˈæləkeɪt","v. 分配","allocate funds 分配资金"],
+["alter","ˈɔːltə","v. 改变","alter the plan 改变计划"],
+["ambiguous","æmˈbɪɡjuəs","adj. 模棱两可的","an ambiguous answer 含糊的回答"],
+["ambitious","æmˈbɪʃəs","adj. 有雄心的","an ambitious goal 宏大的目标"],
+["amend","əˈmend","v. 修订","amend the law 修订法律"],
+["ample","ˈæmpl","adj. 充足的","ample time 充足的时间"],
+["analogy","əˈnælədʒi","n. 类比","draw an analogy 作类比"],
+["anonymous","əˈnɒnɪməs","adj. 匿名的","an anonymous letter 匿名信"],
+["anticipate","ænˈtɪsɪpeɪt","v. 预料","anticipate problems 预见问题"],
+["apparent","əˈpærənt","adj. 明显的；表面上的","for no apparent reason 无明显原因"],
+["appeal","əˈpiːl","v./n. 吸引；呼吁","appeal to young people 吸引年轻人"],
+["appliance","əˈplaɪəns","n. 器具，家电","household appliance 家用电器"],
+["applicable","əˈplɪkəbl","adj. 适用的","applicable to all 适用于所有人"],
+["arbitrary","ˈɑːbɪtrəri","adj. 任意的；专断的","an arbitrary decision 武断的决定"],
+["architect","ˈɑːkɪtekt","n. 建筑师","a famous architect 著名建筑师"],
+["articulate","ɑːˈtɪkjuleɪt","v. 清楚表达 adj. 口齿清晰的","articulate one's views 清楚表达观点"],
+["ascend","əˈsend","v. 上升","ascend the stairs 上楼"],
+["ascertain","ˌæsəˈteɪn","v. 查明","ascertain the truth 查明真相"],
+["aspire","əˈspaɪə","v. 渴望","aspire to success 渴望成功"],
+["assemble","əˈsembl","v. 集合；装配","assemble a team 组建团队"],
+["assert","əˈsɜːt","v. 断言","assert one's rights 主张权利"],
+["assess","əˈses","v. 评估","assess the risk 评估风险"],
+["asset","ˈæset","n. 资产；优点","a valuable asset 宝贵资产"],
+["assign","əˈsaɪn","v. 分配；指派","assign tasks 分配任务"],
+["assume","əˈsjuːm","v. 假定；承担","assume responsibility 承担责任"],
+["assure","əˈʃʊə","v. 使确信","assure sb of sth 向某人保证"],
+["attain","əˈteɪn","v. 达到","attain a goal 达到目标"],
+["attribute","əˈtrɪbjuːt","v. 归因于 n. 属性","attribute success to luck 把成功归于运气"],
+["authentic","ɔːˈθentɪk","adj. 真实的","authentic evidence 真实证据"],
+["autonomy","ɔːˈtɒnəmi","n. 自治，自主","personal autonomy 个人自主"],
+["avert","əˈvɜːt","v. 避免；转移","avert a crisis 避免危机"],
+["awkward","ˈɔːkwəd","adj. 尴尬的；笨拙的","an awkward silence 尴尬的沉默"],
+["bargain","ˈbɑːɡɪn","n. 便宜货 v. 讨价还价","a real bargain 真便宜"],
+["barrier","ˈbæriə","n. 障碍","language barrier 语言障碍"],
+["bias","ˈbaɪəs","n. 偏见","gender bias 性别偏见"],
+["boost","buːst","v./n. 促进，提高","boost sales 提高销量"],
+["boundary","ˈbaʊndri","n. 边界","national boundary 国界"],
+["brake","breɪk","n./v. 刹车","hit the brake 踩刹车"],
+["breakthrough","ˈbreɪkθruː","n. 突破","a major breakthrough 重大突破"],
+["brilliant","ˈbrɪliənt","adj. 杰出的；明亮的","a brilliant idea 绝妙的主意"],
+["budget","ˈbʌdʒɪt","n. 预算","on a tight budget 预算紧张"],
+["bureaucracy","bjʊəˈrɒkrəsi","n. 官僚机构","government bureaucracy 政府官僚机构"],
+["burst","bɜːst","v. 爆裂；突然发生","burst into tears 突然大哭"],
+["calculate","ˈkælkjuleɪt","v. 计算","calculate costs 计算成本"],
+["campaign","kæmˈpeɪn","n. 运动，战役","an election campaign 竞选活动"],
+["candidate","ˈkændɪdət","n. 候选人","a strong candidate 有力的候选人"],
+["capable","ˈkeɪpəbl","adj. 有能力的","capable of doing 有能力做"],
+["capacity","kəˈpæsəti","n. 容量；能力","seating capacity 座位容量"],
+["capture","ˈkæptʃə","v. 捕获；吸引","capture attention 吸引注意"],
+["casual","ˈkæʒuəl","adj. 随便的；偶然的","casual clothes 便装"],
+["category","ˈkætəɡəri","n. 类别","fall into a category 归入某类"],
+["cautious","ˈkɔːʃəs","adj. 谨慎的","be cautious about 对…谨慎"],
+["cease","siːs","v. 停止","cease to exist 不复存在"],
+["celebrity","səˈlebrəti","n. 名人","a pop celebrity 流行明星"],
+["ceremony","ˈserəməni","n. 典礼","opening ceremony 开幕式"],
+["challenge","ˈtʃælɪndʒ","n./v. 挑战","face a challenge 面对挑战"],
+["characteristic","ˌkærəktəˈrɪstɪk","n. 特征 adj. 典型的","physical characteristics 身体特征"],
+["cherish","ˈtʃerɪʃ","v. 珍惜","cherish memories 珍惜回忆"],
+["circumstance","ˈsɜːkəmstəns","n. 情况","under no circumstances 决不"],
+["cite","saɪt","v. 引用","cite an example 举例"],
+["civilize","ˈsɪvəlaɪz","v. 使文明","civilize the world 使世界文明"],
+["clarify","ˈklærəfaɪ","v. 澄清","clarify the issue 澄清问题"],
+["collapse","kəˈlæps","v./n. 倒塌；崩溃","the collapse of the market 市场崩溃"],
+["combat","ˈkɒmbæt","v. 与…战斗 n. 战斗","combat pollution 治理污染"],
+["commerce","ˈkɒmɜːs","n. 商业","electronic commerce 电子商务"],
+["commit","kəˈmɪt","v. 犯（罪）；承诺","commit a crime 犯罪"],
+["commodity","kəˈmɒdəti","n. 商品","a valuable commodity 贵重商品"],
+["compensate","ˈkɒmpenseɪt","v. 补偿","compensate for loss 补偿损失"],
+["competent","ˈkɒmpɪtənt","adj. 有能力的","a competent teacher 称职的老师"],
+["complaint","kəmˈpleɪnt","n. 抱怨；投诉","make a complaint 投诉"],
+["complex","ˈkɒmpleks","adj. 复杂的 n. 综合体","a complex problem 复杂问题"],
+["comply","kəmˈplaɪ","v. 遵守","comply with the law 遵守法律"],
+["comprehensive","ˌkɒmprɪˈhensɪv","adj. 全面的","a comprehensive survey 全面调查"],
+["compromise","ˈkɒmprəmaɪz","n./v. 妥协","reach a compromise 达成妥协"],
+["conceive","kənˈsiːv","v. 构想；怀孕","conceive an idea 想出一个主意"],
+["concession","kənˈseʃn","n. 让步","make a concession 作出让步"],
+["condemn","kənˈdem","v. 谴责","condemn violence 谴责暴力"],
+["conduct","kənˈdʌkt","v. 实施；指挥 n. 行为","conduct a survey 开展调查"],
+["confess","kənˈfes","v. 坦白","confess a mistake 承认错误"],
+["confidential","ˌkɒnfɪˈdenʃl","adj. 机密的","confidential files 机密文件"],
+["confine","kənˈfaɪn","v. 限制","be confined to bed 卧床不起"],
+["conform","kənˈfɔːm","v. 符合；遵从","conform to standards 符合标准"],
+["confront","kənˈfrʌnt","v. 面对","confront difficulties 面对困难"],
+["conscious","ˈkɒnʃəs","adj. 有意识的","be conscious of 意识到"],
+["consensus","kənˈsensəs","n. 共识","reach a consensus 达成共识"],
+["consequence","ˈkɒnsɪkwəns","n. 后果","serious consequences 严重后果"],
+["conserve","kənˈsɜːv","v. 保存，节约","conserve energy 节约能源"],
+["considerable","kənˈsɪdərəbl","adj. 相当大的","considerable influence 相当大的影响"],
+["consistent","kənˈsɪstənt","adj. 一致的","consistent with facts 与事实一致"],
+["conspicuous","kənˈspɪkjuəs","adj. 显眼的","conspicuous consumption 炫耀性消费"],
+["constitution","ˌkɒnstɪˈtjuːʃn","n. 宪法；体质","the Constitution 宪法"],
+["constrain","kənˈstreɪn","v. 限制","be constrained by time 受时间限制"],
+["consume","kənˈsjuːm","v. 消耗；消费","consume energy 消耗能量"],
+["contemporary","kənˈtempərəri","adj. 当代的","contemporary art 当代艺术"],
+["contend","kənˈtend","v. 主张；竞争","contend with rivals 与对手竞争"],
+["context","ˈkɒntekst","n. 语境，背景","in this context 在此背景下"],
+["contradict","ˌkɒntrəˈdɪkt","v. 与…矛盾","contradict oneself 自相矛盾"],
+["controversial","ˌkɒntrəˈvɜːʃl","adj. 有争议的","a controversial issue 有争议的问题"],
+["convert","kənˈvɜːt","v. 转换","convert waste into energy 变废为能"],
+["convey","kənˈveɪ","v. 传达","convey a message 传达信息"],
+["convict","kənˈvɪkt","v. 判…有罪","be convicted of theft 被判盗窃罪"],
+["cope","kəʊp","v. 应对","cope with stress 应对压力"],
+["corporate","ˈkɔːpərət","adj. 公司的","corporate culture 企业文化"],
+["correspond","ˌkɒrəˈspɒnd","v. 符合；通信","correspond to reality 符合现实"],
+["corrupt","kəˈrʌpt","adj. 腐败的 v. 腐蚀","a corrupt official 腐败官员"],
+["credible","ˈkredəbl","adj. 可信的","a credible witness 可信的证人"],
+["criterion","kraɪˈtɪəriən","n. 标准","a key criterion 关键标准"],
+["crucial","ˈkruːʃl","adj. 至关重要的","play a crucial role 起关键作用"],
+["cultivate","ˈkʌltɪveɪt","v. 培养；耕种","cultivate a habit 培养习惯"],
+["cumulative","ˈkjuːmjələtɪv","adj. 累积的","cumulative effect 累积效应"],
+["currency","ˈkʌrənsi","n. 货币","foreign currency 外币"],
+["curriculum","kəˈrɪkjələm","n. 课程","the school curriculum 学校课程"],
+["decline","dɪˈklaɪn","v./n. 下降；婉拒","a sharp decline 急剧下降"],
+["dedicate","ˈdedɪkeɪt","v. 奉献","dedicate oneself to 致力于"],
+["deficit","ˈdefɪsɪt","n. 赤字","trade deficit 贸易逆差"],
+["definite","ˈdefɪnət","adj. 明确的","a definite answer 明确的答复"],
+["deliberate","dɪˈlɪbərət","adj. 故意的","a deliberate lie 故意撒谎"],
+["demonstrate","ˈdemənstreɪt","v. 证明；演示","demonstrate the method 演示方法"],
+["denote","dɪˈnəʊt","v. 表示","denote a rise 表示上升"],
+["deprive","dɪˈpraɪv","v. 剥夺","deprive sb of rights 剥夺权利"],
+["derive","dɪˈraɪv","v. 源自；得到","derive from practice 源于实践"],
+["descend","dɪˈsend","v. 下降","descend the hill 下山"],
+["deserve","dɪˈzɜːv","v. 应得","deserve praise 值得表扬"],
+["designate","ˈdezɪɡneɪt","v. 指定","a designated area 指定区域"],
+["deteriorate","dɪˈtɪəriəreɪt","v. 恶化","health deteriorated 健康恶化"],
+["devote","dɪˈvəʊt","v. 奉献","devote time to 把时间投入"],
+["diagnose","ˈdaɪəɡnəʊz","v. 诊断","diagnose a disease 诊断疾病"],
+["diminish","dɪˈmɪnɪʃ","v. 减少","diminish in value 贬值"],
+["disclose","dɪsˈkləʊz","v. 揭露","disclose information 披露信息"],
+["discrimination","dɪˌskrɪmɪˈneɪʃn","n. 歧视；辨别力","racial discrimination 种族歧视"],
+["dispute","dɪˈspjuːt","n./v. 争论","settle a dispute 解决争端"],
+["distinctive","dɪˈstɪŋktɪv","adj. 独特的","a distinctive style 独特风格"],
+["distribute","dɪˈstrɪbjuːt","v. 分配，分发","distribute leaflets 发传单"],
+["diverse","daɪˈvɜːs","adj. 多样的","diverse cultures 多元文化"],
+["domestic","dəˈmestɪk","adj. 国内的；家庭的","domestic market 国内市场"],
+["dominate","ˈdɒmɪneɪt","v. 支配","dominate the market 主导市场"],
+["drain","dreɪn","v. 排水；耗尽 n. 下水道","drain resources 耗尽资源"],
+["drastic","ˈdræstɪk","adj. 激烈的","drastic measures 激烈措施"],
+["durable","ˈdjʊərəbl","adj. 耐用的","durable goods 耐用品"],
+["dynamic","daɪˈnæmɪk","adj. 有活力的","a dynamic economy 有活力的经济"],
+["ecological","ˌiːkəˈlɒdʒɪkl","adj. 生态的","ecological balance 生态平衡"],
+["efficient","ɪˈfɪʃnt","adj. 高效的","an efficient system 高效系统"],
+["elaborate","ɪˈlæbərət","adj. 精心制作的 v. 详述","an elaborate design 精巧的设计"],
+["eliminate","ɪˈlɪmɪneɪt","v. 消除","eliminate poverty 消除贫困"],
+["embrace","ɪmˈbreɪs","v. 拥抱；接受","embrace change 拥抱变化"],
+["emerge","ɪˈmɜːdʒ","v. 出现","emerge from nowhere 凭空出现"],
+["emphasize","ˈemfəsaɪz","v. 强调","emphasize the point 强调这一点"],
+["empirical","ɪmˈpɪrɪkl","adj. 经验的，实证的","empirical evidence 实证证据"],
+["endure","ɪnˈdjʊə","v. 忍受；持续","endure hardship 忍受艰苦"],
+["enhance","ɪnˈhɑːns","v. 提高","enhance efficiency 提高效率"],
+["enormous","ɪˈnɔːməs","adj. 巨大的","enormous pressure 巨大压力"],
+["enterprise","ˈentəpraɪz","n. 企业；事业心","private enterprise 私营企业"],
+["entitle","ɪnˈtaɪtl","v. 使有权利；命名","be entitled to 有权"],
+["equivalent","ɪˈkwɪvələnt","adj. 相等的 n. 等价物","the equivalent of 相当于"],
+["era","ˈɪərə","n. 时代","the digital era 数字时代"],
+["essential","ɪˈsenʃl","adj. 必要的","essential to health 对健康必要"],
+["establish","ɪˈstæblɪʃ","v. 建立","establish a company 创办公司"],
+["estimate","ˈestɪmeɪt","v./n. 估计","a rough estimate 粗略估计"],
+["ethical","ˈeθɪkl","adj. 道德的","ethical issues 伦理问题"],
+["evaluate","ɪˈvæljueɪt","v. 评价","evaluate performance 评估表现"],
+["evident","ˈevɪdənt","adj. 明显的","it is evident that 显而易见"],
+["evoke","ɪˈvəʊk","v. 唤起","evoke memories 唤起回忆"],
+["exaggerate","ɪɡˈzædʒəreɪt","v. 夸大","exaggerate the danger 夸大危险"],
+["exceed","ɪkˈsiːd","v. 超过","exceed the limit 超过限度"],
+["exclude","ɪkˈskluːd","v. 排除","exclude the possibility 排除可能"],
+["execute","ˈeksɪkjuːt","v. 执行","execute a plan 执行计划"],
+["exert","ɪɡˈzɜːt","v. 施加","exert influence 施加影响"],
+["exhaust","ɪɡˈzɔːst","v. 使筋疲力尽；耗尽","exhaust one's energy 耗尽精力"],
+["expand","ɪkˈspænd","v. 扩展","expand the business 扩展业务"],
+["explicit","ɪkˈsplɪsɪt","adj. 明确的","explicit instructions 明确指示"],
+["exploit","ɪkˈsplɔɪt","v. 利用；剥削","exploit resources 利用资源"],
+["expose","ɪkˈspəʊz","v. 暴露","expose to sunlight 暴露于阳光下"],
+["extensive","ɪkˈstensɪv","adj. 广泛的","extensive reading 广泛阅读"],
+["extract","ɪkˈstrækt","v. 提取 n. 摘录","extract data 提取数据"],
+["extravagant","ɪkˈstrævəɡənt","adj. 奢侈的","extravagant spending 挥霍"],
+["external","ɪkˈstɜːnl","adj. 外部的","external pressure 外部压力"],
+["facilitate","fəˈsɪlɪteɪt","v. 促进","facilitate communication 促进交流"],
+["faculty","ˈfækəlti","n. 能力；全体教员","mental faculties 心智能力"],
+["fade","feɪd","v. 褪色；消退","fade away 逐渐消失"],
+["fascinate","ˈfæsɪneɪt","v. 使着迷","be fascinated by 被…吸引"],
+["feasible","ˈfiːzəbl","adj. 可行的","a feasible plan 可行的计划"],
+["feature","ˈfiːtʃə","n. 特征 v. 以…为特色","a key feature 主要特征"],
+["federal","ˈfedərəl","adj. 联邦的","federal government 联邦政府"],
+["fertile","ˈfɜːtaɪl","adj. 肥沃的","fertile soil 肥沃土壤"],
+["figure","ˈfɪɡə","n. 数字；人物 v. 认为","official figures 官方数据"],
+["finance","ˈfaɪnæns","n. 财政 v. 资助","public finance 公共财政"],
+["flexible","ˈfleksəbl","adj. 灵活的","flexible working hours 弹性工时"],
+["fluctuate","ˈflʌktʃueɪt","v. 波动","prices fluctuate 价格波动"],
+["forbid","fəˈbɪd","v. 禁止","forbid smoking 禁止吸烟"],
+["forecast","ˈfɔːkɑːst","n./v. 预测","weather forecast 天气预报"],
+["foster","ˈfɒstə","v. 培养；收养","foster creativity 培养创造力"],
+["foundation","faʊnˈdeɪʃn","n. 基础；基金会","lay the foundation 奠定基础"],
+["fragile","ˈfrædʒaɪl","adj. 脆弱的","a fragile economy 脆弱的经济"],
+["framework","ˈfreɪmwɜːk","n. 框架","a legal framework 法律框架"],
+["frontier","ˈfrʌntɪə","n. 边境；前沿","the frontier of science 科学前沿"],
+["frustrate","frʌˈstreɪt","v. 使沮丧","feel frustrated 感到沮丧"],
+["fulfill","fʊlˈfɪl","v. 履行；实现","fulfill a promise 履行承诺"],
+["fundamental","ˌfʌndəˈmentl","adj. 根本的","fundamental change 根本变化"],
+["furniture","ˈfɜːnɪtʃə","n. 家具","office furniture 办公家具"],
+["gap","ɡæp","n. 差距；缺口","the generation gap 代沟"],
+["generate","ˈdʒenəreɪt","v. 产生","generate income 创造收入"],
+["genuine","ˈdʒenjuɪn","adj. 真的；真诚的","genuine concern 真诚的关心"],
+["gesture","ˈdʒestʃə","n. 手势","a gesture of goodwill 善意的表示"],
+["glimpse","ɡlɪmps","n./v. 一瞥","catch a glimpse of 瞥见"],
+["globe","ɡləʊb","n. 地球；球体","around the globe 全球"],
+["govern","ˈɡʌvn","v. 统治","govern a country 治理国家"],
+["grant","ɡrɑːnt","v. 授予 n. 补助金","grant permission 准许"],
+["grasp","ɡrɑːsp","v. 抓住；理解","grasp the meaning 理解含义"],
+["gratitude","ˈɡrætɪtjuːd","n. 感激","express gratitude 表达感激"],
+["greenhouse","ˈɡriːnhaʊs","n. 温室","greenhouse gas 温室气体"],
+["guarantee","ˌɡærənˈtiː","v./n. 保证","guarantee quality 保证质量"],
+["habitat","ˈhæbɪtæt","n. 栖息地","natural habitat 自然栖息地"],
+["halt","hɔːlt","v./n. 停止","bring to a halt 使停止"],
+["handle","ˈhændl","v. 处理 n. 把手","handle complaints 处理投诉"],
+["harsh","hɑːʃ","adj. 严酷的","harsh conditions 恶劣条件"],
+["hazard","ˈhæzəd","n. 危险","health hazard 健康危害"],
+["hemisphere","ˈhemɪsfɪə","n. 半球","the Northern Hemisphere 北半球"],
+["hence","hens","adv. 因此","hence the name 因此得名"],
+["heritage","ˈherɪtɪdʒ","n. 遗产","cultural heritage 文化遗产"],
+["hierarchy","ˈhaɪərɑːki","n. 等级制度","social hierarchy 社会等级"],
+["highlight","ˈhaɪlaɪt","v. 强调 n. 亮点","highlight the problem 突出这一问题"],
+["hinder","ˈhɪndə","v. 妨碍","hinder progress 阻碍进步"],
+["hollow","ˈhɒləʊ","adj. 空的","a hollow promise 空洞的承诺"],
+["horizon","həˈraɪzn","n. 地平线；眼界","broaden one's horizons 开阔眼界"],
+["hostile","ˈhɒstaɪl","adj. 敌对的","a hostile attitude 敌视态度"],
+["humble","ˈhʌmbl","adj. 谦逊的；卑微的","remain humble 保持谦逊"],
+["hypothesis","haɪˈpɒθəsɪs","n. 假说","test a hypothesis 检验假说"],
+["identical","aɪˈdentɪkl","adj. 完全相同的","identical twins 同卵双胞胎"],
+["identify","aɪˈdentɪfaɪ","v. 识别","identify the cause 找出原因"],
+["ideology","ˌaɪdiˈɒlədʒi","n. 意识形态","political ideology 政治意识形态"],
+["ignore","ɪɡˈnɔː","v. 忽视","ignore the warning 无视警告"],
+["illusion","ɪˈluːʒn","n. 幻觉","optical illusion 视错觉"],
+["illustrate","ˈɪləstreɪt","v. 说明；配图","illustrate a point 说明观点"],
+["imitate","ˈɪmɪteɪt","v. 模仿","imitate a model 模仿榜样"],
+["immense","ɪˈmens","adj. 巨大的","immense pressure 巨大压力"],
+["immune","ɪˈmjuːn","adj. 免疫的；不受影响的","immune to criticism 不受批评影响"],
+["impact","ˈɪmpækt","n./v. 影响","have an impact on 对…有影响"],
+["implement","ˈɪmplɪment","v. 实施","implement a policy 实施政策"],
+["imply","ɪmˈplaɪ","v. 暗示","imply consent 暗示同意"],
+["impose","ɪmˈpəʊz","v. 强加","impose a tax 征税"],
+["incentive","ɪnˈsentɪv","n. 激励","a financial incentive 经济激励"],
+["incline","ɪnˈklaɪn","v. 倾向","be inclined to 倾向于"],
+["incorporate","ɪnˈkɔːpəreɪt","v. 包含，纳入","incorporate new ideas 纳入新想法"],
+["inevitable","ɪnˈevɪtəbl","adj. 不可避免的","an inevitable result 必然结果"],
+["indicate","ˈɪndɪkeɪt","v. 表明","indicate a trend 表明趋势"],
+["indifferent","ɪnˈdɪfrənt","adj. 漠不关心的","indifferent to praise 对赞扬无动于衷"],
+["indispensable","ˌɪndɪˈspensəbl","adj. 不可或缺的","an indispensable tool 不可或缺的工具"],
+["induce","ɪnˈdjuːs","v. 引起；诱使","induce sleep 催眠"],
+["indulge","ɪnˈdʌldʒ","v. 沉溺","indulge in sweets 贪吃甜食"],
+["inequality","ˌɪnɪˈkwɒləti","n. 不平等","income inequality 收入不平等"],
+["infrastructure","ˈɪnfrəstrʌktʃə","n. 基础设施","transport infrastructure 交通基础设施"],
+["inherit","ɪnˈherɪt","v. 继承","inherit property 继承财产"],
+["initiative","ɪˈnɪʃətɪv","n. 主动性；倡议","take the initiative 采取主动"],
+["innovation","ˌɪnəˈveɪʃn","n. 创新","technological innovation 技术创新"],
+["insight","ˈɪnsaɪt","n. 洞察力","gain insight into 深入了解"],
+["insist","ɪnˈsɪst","v. 坚持","insist on doing 坚持做"],
+["inspire","ɪnˈspaɪə","v. 激励，启发","inspire confidence 激发信心"],
+["install","ɪnˈstɔːl","v. 安装","install software 安装软件"],
+["instinct","ˈɪnstɪŋkt","n. 本能","by instinct 凭本能"],
+["institution","ˌɪnstɪˈtjuːʃn","n. 机构；制度","a research institution 研究机构"],
+["integrate","ˈɪntɪɡreɪt","v. 整合","integrate resources 整合资源"],
+["integrity","ɪnˈteɡrəti","n. 正直；完整","personal integrity 个人操守"],
+["intellectual","ˌɪntəˈlektʃuəl","adj. 智力的 n. 知识分子","intellectual property 知识产权"],
+["intense","ɪnˈtens","adj. 强烈的","intense competition 激烈竞争"],
+["interfere","ˌɪntəˈfɪə","v. 干涉","interfere with work 干扰工作"],
+["internal","ɪnˈtɜːnl","adj. 内部的","internal affairs 内部事务"],
+["interpret","ɪnˈtɜːprɪt","v. 解释；口译","interpret data 解读数据"],
+["intervene","ˌɪntəˈviːn","v. 干预","intervene in a dispute 介入争端"],
+["intimate","ˈɪntɪmət","adj. 亲密的","an intimate friend 密友"],
+["intrigue","ɪnˈtriːɡ","v. 激起兴趣 n. 阴谋","intrigue the audience 引起观众兴趣"],
+["intrinsic","ɪnˈtrɪnsɪk","adj. 内在的","intrinsic value 内在价值"],
+["investigate","ɪnˈvestɪɡeɪt","v. 调查","investigate a case 调查案件"],
+["invisible","ɪnˈvɪzəbl","adj. 看不见的","invisible to the eye 肉眼看不见"],
+["involve","ɪnˈvɒlv","v. 涉及","involve risks 涉及风险"],
+["isolate","ˈaɪsəleɪt","v. 隔离","isolate the patient 隔离病人"],
+["issue","ˈɪʃuː","n. 问题；期号 v. 发布","a key issue 关键问题"],
+["jeopardize","ˈdʒepədaɪz","v. 危及","jeopardize health 危害健康"],
+["joint","dʒɔɪnt","adj. 联合的 n. 关节","a joint venture 合资企业"],
+["journal","ˈdʒɜːnl","n. 期刊；日志","a medical journal 医学期刊"],
+["justify","ˈdʒʌstɪfaɪ","v. 证明…正当","justify the cost 说明花费合理"],
+["keen","kiːn","adj. 热衷的；敏锐的","be keen on 热衷于"],
+["label","ˈleɪbl","n. 标签 v. 贴标签","a warning label 警告标签"],
+["landscape","ˈlændskeɪp","n. 风景；格局","the political landscape 政治格局"],
+["launch","lɔːntʃ","v./n. 发射；发起","launch a product 推出产品"],
+["legal","ˈliːɡl","adj. 合法的","legal rights 合法权利"],
+["legislation","ˌledʒɪsˈleɪʃn","n. 立法","new legislation 新法规"],
+["legitimate","lɪˈdʒɪtɪmət","adj. 合法的；合理的","a legitimate concern 合理的担忧"],
+["leisure","ˈleʒə","n. 闲暇","leisure time 空闲时间"],
+["liable","ˈlaɪəbl","adj. 有责任的；易于…的","be liable for damages 承担赔偿责任"],
+["liberal","ˈlɪbərəl","adj. 自由的；开明的","a liberal attitude 开明的态度"],
+["license","ˈlaɪsns","n. 执照 v. 许可","a driving license 驾照"],
+["limit","ˈlɪmɪt","n./v. 限制","speed limit 限速"],
+["liquid","ˈlɪkwɪd","n. 液体 adj. 流动的","liquid assets 流动资产"],
+["literacy","ˈlɪtərəsi","n. 读写能力","adult literacy 成人识字率"],
+["literally","ˈlɪtərəli","adv. 字面上；确实","literally speaking 字面地说"],
+["livelihood","ˈlaɪvlihʊd","n. 生计","earn a livelihood 谋生"],
+["loyal","ˈlɔɪəl","adj. 忠诚的","be loyal to 忠于"],
+["luxurious","lʌɡˈʒʊəriəs","adj. 奢华的","a luxurious hotel 豪华酒店"],
+["magnificent","mæɡˈnɪfɪsnt","adj. 壮丽的","a magnificent view 壮丽景色"],
+["maintain","meɪnˈteɪn","v. 维持；主张","maintain balance 保持平衡"],
+["majority","məˈdʒɒrəti","n. 多数","the vast majority 绝大多数"],
+["manipulate","məˈnɪpjuleɪt","v. 操纵","manipulate public opinion 操纵舆论"],
+["manual","ˈmænjuəl","adj. 手工的 n. 手册","manual labour 体力劳动"],
+["margin","ˈmɑːdʒɪn","n. 边缘；差额","profit margin 利润率"],
+["mature","məˈtʃʊə","adj. 成熟的","a mature attitude 成熟的态度"],
+["maximum","ˈmæksɪməm","n./adj. 最大（的）","maximum speed 最高速度"],
+["mechanism","ˈmekənɪzəm","n. 机制","a market mechanism 市场机制"],
+["medium","ˈmiːdiəm","n. 媒介 adj. 中等的","a medium of exchange 交换媒介"],
+["merge","mɜːdʒ","v. 合并","merge two firms 合并两家公司"],
+["merit","ˈmerɪt","n. 优点 v. 值得","judge on merit 凭实力评判"],
+["migrate","maɪˈɡreɪt","v. 迁移","migrate south 南迁"],
+["minority","maɪˈnɒrəti","n. 少数","an ethnic minority 少数民族"],
+["modify","ˈmɒdɪfaɪ","v. 修改","modify the design 修改设计"],
+["monitor","ˈmɒnɪtə","v. 监测 n. 显示器","monitor progress 监测进展"],
+["moral","ˈmɒrəl","adj. 道德的 n. 寓意","moral standards 道德标准"],
+["motivate","ˈməʊtɪveɪt","v. 激励","motivate students 激励学生"],
+["mutual","ˈmjuːtʃuəl","adj. 相互的","mutual respect 相互尊重"],
+["navigate","ˈnævɪɡeɪt","v. 导航；应对","navigate the internet 上网浏览"],
+["neglect","nɪˈɡlekt","v./n. 忽视","neglect one's duty 玩忽职守"],
+["negotiate","nɪˈɡəʊʃieɪt","v. 谈判","negotiate a deal 谈成一笔交易"],
+["neutral","ˈnjuːtrəl","adj. 中立的","remain neutral 保持中立"],
+["nevertheless","ˌnevəðəˈles","adv. 然而","nevertheless, he agreed 然而他同意了"],
+["norm","nɔːm","n. 规范","social norms 社会规范"],
+["notion","ˈnəʊʃn","n. 观念","a vague notion 模糊的概念"],
+["notorious","nəʊˈtɔːriəs","adj. 臭名昭著的","notorious for 因…而臭名昭著"],
+["nourish","ˈnʌrɪʃ","v. 滋养","nourish the body 滋养身体"],
+["novel","ˈnɒvl","adj. 新颖的 n. 小说","a novel idea 新颖的想法"],
+["numerous","ˈnjuːmərəs","adj. 众多的","numerous studies 大量研究"],
+["objective","əbˈdʒektɪv","n. 目标 adj. 客观的","an objective view 客观的看法"],
+["obligation","ˌɒblɪˈɡeɪʃn","n. 义务","fulfill an obligation 履行义务"],
+["obscure","əbˈskjʊə","adj. 模糊的 v. 遮蔽","an obscure meaning 晦涩的含义"],
+["observe","əbˈzɜːv","v. 观察；遵守","observe the rules 遵守规则"],
+["obstacle","ˈɒbstəkl","n. 障碍","overcome obstacles 克服障碍"],
+["obtain","əbˈteɪn","v. 获得","obtain permission 获得许可"],
+["obvious","ˈɒbviəs","adj. 明显的","an obvious mistake 明显的错误"],
+["occupation","ˌɒkjʊˈpeɪʃn","n. 职业；占领","a respectable occupation 体面的职业"],
+["occur","əˈkɜː","v. 发生","occur to sb 想到"],
+["offend","əˈfend","v. 冒犯","offend the audience 冒犯观众"],
+["opponent","əˈpəʊnənt","n. 对手","a political opponent 政治对手"],
+["opportunity","ˌɒpəˈtjuːnəti","n. 机会","seize an opportunity 抓住机会"],
+["oppose","əˈpəʊz","v. 反对","oppose the plan 反对该计划"],
+["optimistic","ˌɒptɪˈmɪstɪk","adj. 乐观的","an optimistic view 乐观的看法"],
+["option","ˈɒpʃn","n. 选择","have no option 别无选择"],
+["orient","ˈɔːrient","v. 使适应；定位","orient oneself 熟悉环境"],
+["originate","əˈrɪdʒɪneɪt","v. 起源","originate from 起源于"],
+["outline","ˈaʊtlaɪn","n. 提纲 v. 概述","an outline of the plan 计划纲要"],
+["outlook","ˈaʊtlʊk","n. 观点；前景","a positive outlook 积极的心态"],
+["output","ˈaʊtpʊt","n. 产出","increase output 提高产量"],
+["overcome","ˌəʊvəˈkʌm","v. 克服","overcome difficulties 克服困难"],
+["overlook","ˌəʊvəˈlʊk","v. 忽视；俯瞰","overlook a detail 忽略细节"],
+["owe","əʊ","v. 欠；归功于","owe success to 把成功归于"],
+["pace","peɪs","n. 速度","at a rapid pace 迅速地"],
+["panic","ˈpænɪk","n./v. 恐慌","panic buying 抢购"],
+["parallel","ˈpærəlel","adj. 平行的；类似的 n. 相似之处","parallel lines 平行线"],
+["participate","pɑːˈtɪsɪpeɪt","v. 参与","participate in 参加"],
+["passive","ˈpæsɪv","adj. 被动的","passive smoking 被动吸烟"],
+["patent","ˈpætnt","n. 专利","apply for a patent 申请专利"],
+["perceive","pəˈsiːv","v. 察觉","perceive a change 察觉变化"],
+["permanent","ˈpɜːmənənt","adj. 永久的","a permanent job 固定工作"],
+["persist","pəˈsɪst","v. 坚持；持续","persist in doing 坚持做"],
+["perspective","pəˈspektɪv","n. 视角","from a global perspective 从全球视角"],
+["phenomenon","fəˈnɒmɪnən","n. 现象","a social phenomenon 社会现象"],
+["philosophy","fəˈlɒsəfi","n. 哲学","a philosophy of life 人生哲学"],
+["pioneer","ˌpaɪəˈnɪə","n. 先驱 v. 开创","a pioneer in AI 人工智能先驱"],
+["plausible","ˈplɔːzəbl","adj. 貌似合理的","a plausible excuse 貌似合理的借口"],
+["political","pəˈlɪtɪkl","adj. 政治的","political stability 政治稳定"],
+["poll","pəʊl","n. 民意调查","an opinion poll 民意调查"],
+["portion","ˈpɔːʃn","n. 部分","a large portion 大部分"],
+["possess","pəˈzes","v. 拥有","possess skills 具备技能"],
+["potential","pəˈtenʃl","adj. 潜在的 n. 潜力","potential risk 潜在风险"],
+["practical","ˈpræktɪkl","adj. 实用的","practical experience 实践经验"],
+["precise","prɪˈsaɪs","adj. 精确的","precise figures 精确数字"],
+["predict","prɪˈdɪkt","v. 预测","predict the future 预测未来"],
+["prejudice","ˈpredʒudɪs","n. 偏见","racial prejudice 种族偏见"],
+["preliminary","prɪˈlɪmɪnəri","adj. 初步的","preliminary results 初步结果"],
+["prescribe","prɪˈskraɪb","v. 开处方；规定","prescribe medicine 开药"],
+["preserve","prɪˈzɜːv","v. 保护；保存","preserve tradition 保留传统"],
+["prestige","preˈstiːʒ","n. 声望","social prestige 社会声望"],
+["presume","prɪˈzjuːm","v. 假定","presume innocence 假定无罪"],
+["prevail","prɪˈveɪl","v. 盛行；占优势","prevail over 战胜"],
+["previous","ˈpriːviəs","adj. 先前的","the previous year 前一年"],
+["primary","ˈpraɪməri","adj. 主要的；初级的","primary school 小学"],
+["principle","ˈprɪnsəpl","n. 原则","in principle 原则上"],
+["priority","praɪˈɒrəti","n. 优先","top priority 头等大事"],
+["privacy","ˈprɪvəsi","n. 隐私","invade privacy 侵犯隐私"],
+["proceed","prəˈsiːd","v. 继续进行","proceed with the plan 继续执行计划"],
+["profession","prəˈfeʃn","n. 职业","the teaching profession 教师行业"],
+["profit","ˈprɒfɪt","n. 利润 v. 获益","make a profit 获利"],
+["profound","prəˈfaʊnd","adj. 深刻的","a profound impact 深远的影响"],
+["prohibit","prəˈhɪbɪt","v. 禁止","prohibit smoking 禁止吸烟"],
+["prominent","ˈprɒmɪnənt","adj. 突出的；著名的","a prominent figure 知名人物"],
+["promote","prəˈməʊt","v. 促进；晋升","promote growth 促进增长"],
+["prompt","prɒmpt","adj. 迅速的 v. 促使","prompt action 迅速行动"],
+["proportion","prəˈpɔːʃn","n. 比例","in proportion to 与…成比例"],
+["prospect","ˈprɒspekt","n. 前景","job prospects 就业前景"],
+["protest","ˈprəʊtest","n./v. 抗议","protest against 抗议"],
+["province","ˈprɒvɪns","n. 省；领域","a province of study 一个研究领域"],
+["provoke","prəˈvəʊk","v. 激起","provoke anger 激起愤怒"],
+["pursue","pəˈsjuː","v. 追求","pursue a dream 追逐梦想"],
+["qualify","ˈkwɒlɪfaɪ","v. 使合格","qualify as a teacher 取得教师资格"],
+["quantity","ˈkwɒntəti","n. 数量","a large quantity of 大量"],
+["quotation","kwəʊˈteɪʃn","n. 引文；报价","a quotation from 引自"],
+["radical","ˈrædɪkl","adj. 激进的；根本的","radical change 根本变革"],
+["random","ˈrændəm","adj. 随机的","at random 随机地"],
+["rational","ˈræʃnəl","adj. 理性的","a rational choice 理性的选择"],
+["realistic","ˌriːəˈlɪstɪk","adj. 现实的","a realistic goal 现实的目标"],
+["recession","rɪˈseʃn","n. 衰退","economic recession 经济衰退"],
+["reckon","ˈrekən","v. 认为；估计","reckon on 指望"],
+["recognition","ˌrekəɡˈnɪʃn","n. 认可；识别","gain recognition 获得认可"],
+["recommend","ˌrekəˈmend","v. 推荐","recommend a book 推荐一本书"],
+["recruit","rɪˈkruːt","v. 招募 n. 新兵","recruit staff 招聘员工"],
+["reduce","rɪˈdjuːs","v. 减少","reduce costs 降低成本"],
+["refine","rɪˈfaɪn","v. 提炼；改进","refine a method 改进方法"],
+["reflect","rɪˈflekt","v. 反映；反思","reflect the reality 反映现实"],
+["reform","rɪˈfɔːm","n./v. 改革","economic reform 经济改革"],
+["refute","rɪˈfjuːt","v. 驳斥","refute a claim 驳斥说法"],
+["regime","reɪˈʒiːm","n. 政权；制度","a strict regime 严格的制度"],
+["register","ˈredʒɪstə","v. 登记 n. 登记册","register for a course 报名课程"],
+["regulate","ˈreɡjuleɪt","v. 管理；调节","regulate the market 规范市场"],
+["reinforce","ˌriːɪnˈfɔːs","v. 加强","reinforce confidence 增强信心"],
+["reject","rɪˈdʒekt","v. 拒绝","reject an offer 拒绝提议"],
+["relevant","ˈreləvənt","adj. 相关的","relevant information 相关信息"],
+["reliable","rɪˈlaɪəbl","adj. 可靠的","a reliable source 可靠来源"],
+["relieve","rɪˈliːv","v. 缓解","relieve pressure 缓解压力"],
+["reluctant","rɪˈlʌktənt","adj. 不情愿的","be reluctant to 不愿"],
+["remarkable","rɪˈmɑːkəbl","adj. 非凡的","a remarkable achievement 非凡成就"],
+["remedy","ˈremədi","n. 补救办法","a remedy for 对…的补救"],
+["remove","rɪˈmuːv","v. 移除","remove barriers 消除障碍"],
+["render","ˈrendə","v. 使成为；提供","render services 提供服务"],
+["replace","rɪˈpleɪs","v. 取代","replace labour 取代人力"],
+["representative","ˌreprɪˈzentətɪv","n. 代表 adj. 典型的","a sales representative 销售代表"],
+["reputation","ˌrepjuˈteɪʃn","n. 名声","build a reputation 建立声誉"],
+["require","rɪˈkwaɪə","v. 需要","require attention 需要关注"],
+["reserve","rɪˈzɜːv","v. 预订；保留 n. 储备","reserve a table 预订桌位"],
+["resident","ˈrezɪdənt","n. 居民","local residents 当地居民"],
+["resolve","rɪˈzɒlv","v. 解决；决心","resolve a conflict 解决冲突"],
+["resort","rɪˈzɔːt","n. 度假地；手段 v. 诉诸","resort to force 诉诸武力"],
+["resource","rɪˈsɔːs","n. 资源","natural resources 自然资源"],
+["respectively","rɪˈspektɪvli","adv. 分别地","A and B respectively 分别为 A 和 B"],
+["restore","rɪˈstɔː","v. 恢复","restore order 恢复秩序"],
+["restrain","rɪˈstreɪn","v. 抑制","restrain emotions 控制情绪"],
+["restrict","rɪˈstrɪkt","v. 限制","restrict access 限制进入"],
+["retail","ˈriːteɪl","n. 零售","retail price 零售价"],
+["retain","rɪˈteɪn","v. 保留","retain talent 留住人才"],
+["retreat","rɪˈtriːt","v./n. 撤退","retreat from 从…撤退"],
+["reveal","rɪˈviːl","v. 揭示","reveal the truth 揭示真相"],
+["revenue","ˈrevənjuː","n. 收入","tax revenue 税收"],
+["reverse","rɪˈvɜːs","v. 颠倒 adj. 相反的","reverse the trend 扭转趋势"],
+["revolution","ˌrevəˈluːʃn","n. 革命；变革","the industrial revolution 工业革命"],
+["rigid","ˈrɪdʒɪd","adj. 僵硬的；严格的","rigid rules 死板的规定"],
+["rival","ˈraɪvl","n. 对手 v. 与…匹敌","a business rival 商业对手"],
+["robust","rəʊˈbʌst","adj. 强健的；稳健的","a robust economy 强劲的经济"],
+["routine","ruːˈtiːn","n. 常规 adj. 例行的","daily routine 日常安排"],
+["rural","ˈrʊərəl","adj. 农村的","rural areas 农村地区"],
+["sacrifice","ˈsækrɪfaɪs","n./v. 牺牲","sacrifice time 牺牲时间"],
+["sanction","ˈsæŋkʃn","n. 制裁；批准","impose sanctions 实施制裁"],
+["satisfy","ˈsætɪsfaɪ","v. 使满意","satisfy demand 满足需求"],
+["scarce","skeəs","adj. 稀缺的","scarce resources 稀缺资源"],
+["scatter","ˈskætə","v. 分散","scatter seeds 播种"],
+["scheme","skiːm","n. 计划；方案","a pension scheme 养老金方案"],
+["scope","skəʊp","n. 范围","beyond the scope 超出范围"],
+["scrutinize","ˈskruːtənaɪz","v. 仔细审查","scrutinize the details 细查细节"],
+["secure","sɪˈkjʊə","adj. 安全的 v. 获得","a secure job 稳定的工作"],
+["seek","siːk","v. 寻求","seek advice 征求意见"],
+["segment","ˈseɡmənt","n. 部分","a market segment 市场细分"],
+["seize","siːz","v. 抓住","seize the chance 抓住机会"],
+["sensitive","ˈsensətɪv","adj. 敏感的","a sensitive topic 敏感话题"],
+["sequence","ˈsiːkwəns","n. 顺序","in sequence 按顺序"],
+["severe","sɪˈvɪə","adj. 严重的；严厉的","severe weather 恶劣天气"],
+["shallow","ˈʃæləʊ","adj. 浅的；肤浅的","a shallow argument 肤浅的论点"],
+["shelter","ˈʃeltə","n. 庇护所 v. 保护","take shelter 躲避"],
+["shift","ʃɪft","v./n. 转移；轮班","shift the focus 转移重点"],
+["shortage","ˈʃɔːtɪdʒ","n. 短缺","a labour shortage 劳动力短缺"],
+["shrink","ʃrɪŋk","v. 收缩","shrink in size 尺寸缩小"],
+["significant","sɪɡˈnɪfɪkənt","adj. 重要的","a significant change 重大变化"],
+["simultaneous","ˌsɪmlˈteɪniəs","adj. 同时的","simultaneous interpretation 同声传译"],
+["skeptical","ˈskeptɪkl","adj. 怀疑的","be skeptical about 对…怀疑"],
+["sophisticated","səˈfɪstɪkeɪtɪd","adj. 复杂精密的；老练的","sophisticated equipment 精密设备"],
+["spare","speə","adj. 空闲的 v. 抽出","spare time 业余时间"],
+["species","ˈspiːʃiːz","n. 物种","endangered species 濒危物种"],
+["specific","spəˈsɪfɪk","adj. 具体的","specific requirements 具体要求"],
+["spectrum","ˈspektrəm","n. 范围；光谱","a broad spectrum 广泛范围"],
+["speculate","ˈspekjuleɪt","v. 推测；投机","speculate about 猜测"],
+["spoil","spɔɪl","v. 破坏；宠坏","spoil the fun 扫兴"],
+["sponsor","ˈspɒnsə","n. 赞助商 v. 赞助","sponsor an event 赞助活动"],
+["stability","stəˈbɪləti","n. 稳定","economic stability 经济稳定"],
+["stagnant","ˈstæɡnənt","adj. 停滞的","a stagnant economy 停滞的经济"],
+["stake","steɪk","n. 利害关系；股份","at stake 处于危险中"],
+["statistics","stəˈtɪstɪks","n. 统计数据","official statistics 官方统计"],
+["status","ˈsteɪtəs","n. 地位；状况","social status 社会地位"],
+["stereotype","ˈsteriətaɪp","n. 刻板印象","gender stereotype 性别刻板印象"],
+["stimulate","ˈstɪmjuleɪt","v. 刺激","stimulate demand 刺激需求"],
+["strategy","ˈstrætədʒi","n. 战略","a marketing strategy 营销策略"],
+["strengthen","ˈstreŋθn","v. 加强","strengthen ties 加强联系"],
+["stress","stres","n. 压力 v. 强调","under stress 处于压力下"],
+["strict","strɪkt","adj. 严格的","strict rules 严格的规定"],
+["structure","ˈstrʌktʃə","n. 结构","social structure 社会结构"],
+["submit","səbˈmɪt","v. 提交；屈服","submit a report 提交报告"],
+["subordinate","səˈbɔːdɪnət","adj. 下级的 n. 下属","subordinate to 从属于"],
+["subsequent","ˈsʌbsɪkwənt","adj. 随后的","subsequent events 随后的事件"],
+["subsidy","ˈsʌbsədi","n. 补贴","government subsidy 政府补贴"],
+["substantial","səbˈstænʃl","adj. 大量的；实质的","substantial progress 实质性进展"],
+["substitute","ˈsʌbstɪtjuːt","v. 代替 n. 替代品","substitute for 替代"],
+["subtle","ˈsʌtl","adj. 微妙的","a subtle difference 细微差别"],
+["sufficient","səˈfɪʃnt","adj. 充足的","sufficient evidence 充分证据"],
+["summit","ˈsʌmɪt","n. 峰会；顶点","a climate summit 气候峰会"],
+["superficial","ˌsuːpəˈfɪʃl","adj. 表面的","a superficial change 表面的变化"],
+["superior","suːˈpɪəriə","adj. 更好的 n. 上级","superior to 优于"],
+["supplement","ˈsʌplɪment","n. 补充 v. 增补","a dietary supplement 膳食补充剂"],
+["suppress","səˈpres","v. 镇压；抑制","suppress anger 压制怒火"],
+["surge","sɜːdʒ","n./v. 激增","a surge in demand 需求激增"],
+["surpass","səˈpɑːs","v. 超过","surpass expectations 超出预期"],
+["survey","ˈsɜːveɪ","n./v. 调查","conduct a survey 进行调查"],
+["susceptible","səˈseptəbl","adj. 易受影响的","susceptible to disease 易患病"],
+["sustain","səˈsteɪn","v. 维持","sustain growth 保持增长"],
+["symbol","ˈsɪmbl","n. 象征","a symbol of peace 和平的象征"],
+["sympathy","ˈsɪmpəθi","n. 同情","have sympathy for 同情"],
+["syndrome","ˈsɪndrəʊm","n. 综合征","a rare syndrome 罕见综合征"],
+["tackle","ˈtækl","v. 处理 n. 用具","tackle a problem 处理问题"],
+["tangible","ˈtændʒəbl","adj. 有形的","tangible benefits 实际好处"],
+["target","ˈtɑːɡɪt","n. 目标 v. 以…为目标","hit the target 命中目标"],
+["tedious","ˈtiːdiəs","adj. 乏味的","a tedious task 枯燥的任务"],
+["temporary","ˈtemprəri","adj. 临时的","a temporary job 临时工作"],
+["tempt","tempt","v. 引诱","be tempted to 忍不住想"],
+["tendency","ˈtendənsi","n. 趋势","a tendency to 有…的倾向"],
+["tension","ˈtenʃn","n. 紧张；张力","ease tension 缓解紧张"],
+["terminate","ˈtɜːmɪneɪt","v. 终止","terminate a contract 终止合同"],
+["territory","ˈterətri","n. 领土","national territory 国家领土"],
+["testify","ˈtestɪfaɪ","v. 作证","testify in court 出庭作证"],
+["theme","θiːm","n. 主题","the main theme 主题"],
+["theoretical","ˌθɪəˈretɪkl","adj. 理论的","theoretical basis 理论基础"],
+["thorough","ˈθʌrə","adj. 彻底的","a thorough check 彻底检查"],
+["threaten","ˈθretn","v. 威胁","threaten security 威胁安全"],
+["thrive","θraɪv","v. 兴旺","thrive on change 在变化中发展"],
+["tolerate","ˈtɒləreɪt","v. 容忍","tolerate noise 忍受噪音"],
+["trace","treɪs","v. 追溯 n. 痕迹","trace the origin 追溯起源"],
+["tragedy","ˈtrædʒədi","n. 悲剧","end in tragedy 以悲剧收场"],
+["transfer","trænsˈfɜː","v./n. 转移","transfer money 转账"],
+["transform","trænsˈfɔːm","v. 改变","transform society 改变社会"],
+["transmit","trænsˈmɪt","v. 传输","transmit signals 传输信号"],
+["transparent","trænsˈpærənt","adj. 透明的","a transparent process 透明的流程"],
+["trend","trend","n. 趋势","follow the trend 顺应潮流"],
+["tremendous","trəˈmendəs","adj. 巨大的","tremendous pressure 巨大压力"],
+["trigger","ˈtrɪɡə","v. 引发 n. 扳机","trigger a debate 引发争论"],
+["trivial","ˈtrɪviəl","adj. 琐碎的","a trivial matter 小事"],
+["undermine","ˌʌndəˈmaɪn","v. 削弱","undermine confidence 削弱信心"],
+["undertake","ˌʌndəˈteɪk","v. 着手；承诺","undertake a task 承担任务"],
+["uniform","ˈjuːnɪfɔːm","n. 制服 adj. 一致的","school uniform 校服"],
+["unique","juˈniːk","adj. 独特的","a unique style 独特风格"],
+["universal","ˌjuːnɪˈvɜːsl","adj. 普遍的","universal access 普遍可及"],
+["urban","ˈɜːbən","adj. 城市的","urban development 城市发展"],
+["urge","ɜːdʒ","v. 敦促 n. 冲动","urge sb to do 敦促某人做"],
+["utilize","ˈjuːtəlaɪz","v. 利用","utilize resources 利用资源"],
+["vague","veɪɡ","adj. 模糊的","a vague answer 含糊的回答"],
+["valid","ˈvælɪd","adj. 有效的","a valid argument 站得住脚的论点"],
+["vanish","ˈvænɪʃ","v. 消失","vanish into thin air 无影无踪"],
+["vast","vɑːst","adj. 广阔的","a vast amount 大量"],
+["vehicle","ˈviːəkl","n. 车辆；工具","a vehicle for change 变革的工具"],
+["venture","ˈventʃə","n. 风险投资 v. 冒险","a joint venture 合资企业"],
+["verify","ˈverɪfaɪ","v. 核实","verify the facts 核实事实"],
+["versatile","ˈvɜːsətaɪl","adj. 多才多艺的；多用途的","a versatile tool 多用途工具"],
+["viable","ˈvaɪəbl","adj. 可行的","a viable option 可行的选择"],
+["vigorous","ˈvɪɡərəs","adj. 有力的","vigorous exercise 剧烈运动"],
+["violate","ˈvaɪəleɪt","v. 违反","violate the rules 违反规则"],
+["virtual","ˈvɜːtʃuəl","adj. 虚拟的；实际上的","virtual reality 虚拟现实"],
+["visible","ˈvɪzəbl","adj. 可见的","visible progress 看得见的进步"],
+["vital","ˈvaɪtl","adj. 至关重要的","vital interests 核心利益"],
+["vulnerable","ˈvʌlnərəbl","adj. 脆弱的","vulnerable groups 弱势群体"],
+["welfare","ˈwelfeə","n. 福利","social welfare 社会福利"],
+["whereas","ˌweərˈæz","conj. 而，然而","whereas others disagree 而其他人不同意"],
+["widespread","ˈwaɪdspred","adj. 广泛的","widespread use 广泛使用"],
+["withdraw","wɪðˈdrɔː","v. 撤回","withdraw troops 撤军"],
+["withstand","wɪðˈstænd","v. 承受","withstand pressure 承受压力"],
+["witness","ˈwɪtnəs","n. 目击者 v. 见证","witness a change 见证变化"],
+["yield","jiːld","v. 产生；屈服 n. 产量","yield results 产生结果"],
+["zone","zəʊn","n. 区域","a time zone 时区"]
+];
+
+/* ---------- 数据整理 ---------- */
+const WORDS = RAW.map(a => ({w:a[0], p:a[1], m:a[2], c:a[3]}));
+const GROUP_SIZE = 50;
+
+/* 固定种子的乱序，保证每次打开分组一致 */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const GROUPS = (function(){
+  const r = mulberry32(20261208);
+  const idx = WORDS.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    const t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+  }
+  const out = [];
+  for (let i = 0; i < idx.length; i += GROUP_SIZE) {
+    out.push(idx.slice(i, i + GROUP_SIZE).map(k => WORDS[k]));
+  }
+  return out;
+})();
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ---------- 状态 ---------- */
+const state = {
+  mode: 'en2cn',
+  group: 'all',
+  count: 20,
+  queue: [],
+  i: 0,
+  answered: 0,
+  correct: 0,
+  locked: false,
+  startTs: 0,
+  sessionWrong: [],
+  wrong: new Map()
+};
+
+const els = {
+  corpusNote: document.getElementById('corpusNote'),
+  setup: document.getElementById('setup'),
+  quiz: document.getElementById('quiz'),
+  result: document.getElementById('result'),
+  groups: document.getElementById('groups'),
+  modes: document.getElementById('modes'),
+  counts: document.getElementById('counts'),
+  start: document.getElementById('start'),
+  qnum: document.getElementById('qnum'),
+  tally: document.getElementById('tally'),
+  barFill: document.getElementById('barFill'),
+  promptWord: document.getElementById('promptWord'),
+  promptSub: document.getElementById('promptSub'),
+  speak: document.getElementById('speak'),
+  options: document.getElementById('options'),
+  reveal: document.getElementById('reveal'),
+  next: document.getElementById('next'),
+  quit: document.getElementById('quit'),
+  scoreNum: document.getElementById('scoreNum'),
+  scoreMeta: document.getElementById('scoreMeta'),
+  resultList: document.getElementById('resultList'),
+  again: document.getElementById('again'),
+  retryWrong: document.getElementById('retryWrong'),
+  backSetup: document.getElementById('backSetup'),
+  drawer: document.getElementById('drawer'),
+  openWrong: document.getElementById('openWrong'),
+  closeDrawer: document.getElementById('closeDrawer'),
+  wrongList: document.getElementById('wrongList'),
+  drillWrong: document.getElementById('drillWrong'),
+  wrongBadge: document.getElementById('wrongBadge')
+};
+
+/* ---------- 设置界面 ---------- */
+els.corpusNote.textContent = WORDS.length + ' 词 · ' + GROUPS.length + ' 组';
+
+(function buildGroups(){
+  const mk = (label, key, pressed, title) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill';
+    b.textContent = label;
+    b.dataset.group = key;
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    if (title) b.title = title;
+    return b;
+  };
+  els.groups.appendChild(mk('全部 ' + WORDS.length, 'all', true, '从全部词里随机抽题'));
+  GROUPS.forEach((g, i) => {
+    els.groups.appendChild(mk('组 ' + (i + 1), String(i), false, '第 ' + (i + 1) + ' 组，' + g.length + ' 词'));
+  });
+  els.groups.addEventListener('click', e => {
+    const b = e.target.closest('.pill');
+    if (!b) return;
+    [...els.groups.children].forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    state.group = b.dataset.group === 'all' ? 'all' : Number(b.dataset.group);
+  });
+})();
+
+els.modes.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  [...els.modes.children].forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true');
+  state.mode = b.dataset.mode;
+});
+els.counts.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  [...els.counts.children].forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true');
+  state.count = Number(b.dataset.count);
+});
+
+/* ---------- 出题 ---------- */
+function currentPool(){
+  return state.group === 'all' ? WORDS : GROUPS[state.group];
+}
+
+function makeQuestion(item, pool){
+  const key = state.mode === 'en2cn' ? 'm' : 'w';
+  const seen = new Set([item[key]]);
+  const picked = [item];
+  // 先在同一范围里找干扰项；词太少（例如只刷 2 个错词）时再从全库补
+  for (const c of shuffle(pool).concat(shuffle(WORDS))) {
+    if (picked.length >= 4) break;
+    if (c === item || seen.has(c[key])) continue;
+    seen.add(c[key]);
+    picked.push(c);
+  }
+  const opts = shuffle(picked);
+  return {item: item, opts: opts, answer: opts.indexOf(item), key: key};
+}
+
+function startSession(pool, n){
+  const items = shuffle(pool).slice(0, Math.min(n, pool.length));
+  if (!items.length) return;
+  state.queue = items.map(it => makeQuestion(it, pool));
+  state.i = 0;
+  state.answered = 0;
+  state.correct = 0;
+  state.sessionWrong = [];
+  state.startTs = Date.now();
+  els.setup.classList.add('hidden');
+  els.result.classList.add('hidden');
+  els.quiz.classList.remove('hidden');
+  renderQuestion();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderQuestion(){
+  const q = state.queue[state.i];
+  const isEn = state.mode === 'en2cn';
+  state.locked = false;
+  els.next.hidden = true;
+  els.reveal.hidden = true;
+  els.reveal.textContent = '';
+  els.reveal.className = 'reveal';
+  els.qnum.textContent = '第 ' + (state.i + 1) + ' / ' + state.queue.length + ' 题';
+  els.tally.textContent = '正确 ' + state.correct + ' · 错 ' + state.sessionWrong.length;
+  els.barFill.style.width = (state.i / state.queue.length * 100) + '%';
+
+  els.promptWord.textContent = isEn ? q.item.w : q.item.m;
+  els.promptWord.className = 'word' + (isEn ? '' : ' cn');
+  els.promptSub.textContent = isEn ? q.item.p : '从下面四个单词里选出对应项';
+  els.speak.hidden = !isEn;
+  if (isEn) els.speak.setAttribute('aria-label', '朗读 ' + q.item.w);
+
+  els.options.textContent = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    const letter = document.createElement('span');
+    letter.className = 'letter';
+    letter.textContent = 'ABCD'[i];
+    const txt = document.createElement('span');
+    txt.className = 'otext';
+    txt.textContent = isEn ? o.m : o.w;
+    b.appendChild(letter);
+    b.appendChild(txt);
+    b.addEventListener('click', () => choose(i));
+    els.options.appendChild(b);
+  });
+}
+
+function choose(idx){
+  if (state.locked || els.quiz.classList.contains('hidden')) return;
+  if (idx < 0 || idx >= els.options.children.length) return;
+  state.locked = true;
+  const q = state.queue[state.i];
+  const btns = [...els.options.children];
+  const ok = idx === q.answer;
+  state.answered++;
+  if (ok) {
+    state.correct++;
+    btns[idx].classList.add('right');
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.answer].classList.add('right');
+    recordWrong(q.item);
+  }
+  btns.forEach(b => { b.disabled = true; });
+
+  els.reveal.className = 'reveal ' + (ok ? 'ok' : 'no');
+  els.reveal.textContent = '';
+  const w = document.createElement('b');
+  w.textContent = q.item.w;
+  const ipa = document.createElement('span');
+  ipa.className = 'ipa';
+  ipa.textContent = q.item.p;
+  const mb = document.createElement('span');
+  mb.className = 'mb';
+  mb.textContent = q.item.m;
+  const ex = document.createElement('em');
+  ex.textContent = (ok ? '搭配：' : '记一下：') + q.item.c;
+  els.reveal.appendChild(w);
+  els.reveal.appendChild(ipa);
+  els.reveal.appendChild(mb);
+  els.reveal.appendChild(ex);
+  els.reveal.hidden = false;
+
+  els.barFill.style.width = ((state.i + 1) / state.queue.length * 100) + '%';
+  els.tally.textContent = '正确 ' + state.correct + ' · 错 ' + state.sessionWrong.length;
+  els.next.hidden = false;
+}
+
+function nextQuestion(){
+  if (!state.locked) return;
+  if (state.i + 1 >= state.queue.length) { finish(); return; }
+  state.i++;
+  renderQuestion();
+}
+
+/* ---------- 错词 ---------- */
+function recordWrong(item){
+  state.sessionWrong.push(item);
+  const prev = state.wrong.get(item.w);
+  state.wrong.set(item.w, {item: item, times: prev ? prev.times + 1 : 1});
+  updateBadge();
+}
+function updateBadge(){
+  els.wrongBadge.textContent = String(state.wrong.size);
+  els.drillWrong.disabled = state.wrong.size === 0;
+}
+
+/* ---------- 结束 ---------- */
+function fmtTime(ms){
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function finish(){
+  const total = state.answered;
+  const pct = total ? Math.round(state.correct / total * 100) : 0;
+  els.scoreNum.textContent = pct + '%';
+  els.scoreMeta.textContent = total
+    ? state.correct + ' / ' + total + ' 题答对 · 用时 ' + fmtTime(Date.now() - state.startTs)
+    : '这一组没作答就结束了';
+  els.resultList.textContent = '';
+  els.resultList.appendChild(buildWrongList(state.sessionWrong, '这组全对，没有错词。'));
+  els.retryWrong.hidden = state.sessionWrong.length === 0;
+  els.quiz.classList.add('hidden');
+  els.result.classList.remove('hidden');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function buildWrongList(items, emptyText){
+  const frag = document.createDocumentFragment();
+  if (!items.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = emptyText;
+    frag.appendChild(p);
+    return frag;
+  }
+  const seen = new Set();
+  items.forEach(it => {
+    if (seen.has(it.w)) return;
+    seen.add(it.w);
+    const row = document.createElement('div');
+    row.className = 'wrow';
+    const wd = document.createElement('span');
+    wd.className = 'wword';
+    wd.textContent = it.w;
+    const mn = document.createElement('span');
+    mn.className = 'wmean';
+    mn.textContent = it.m;
+    const sp = document.createElement('button');
+    sp.type = 'button';
+    sp.className = 'icon';
+    sp.setAttribute('aria-label', '朗读 ' + it.w);
+    sp.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 9.5v5h3.6L13 18V6L7.6 9.5H4z" fill="currentColor"/><path d="M16.4 8.9a4.6 4.6 0 0 1 0 6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    sp.addEventListener('click', () => speak(it.w));
+    row.appendChild(wd);
+    row.appendChild(mn);
+    row.appendChild(sp);
+    frag.appendChild(row);
+  });
+  return frag;
+}
+
+/* ---------- 发音 ---------- */
+let voiceCache = null;
+function pickVoice(){
+  if (!window.speechSynthesis) return null;
+  if (voiceCache) return voiceCache;
+  const vs = window.speechSynthesis.getVoices() || [];
+  voiceCache = vs.find(v => /^en[-_]US/i.test(v.lang)) ||
+               vs.find(v => /^en[-_]GB/i.test(v.lang)) ||
+               vs.find(v => /^en/i.test(v.lang)) || null;
+  return voiceCache;
+}
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = () => { voiceCache = null; pickVoice(); };
+}
+function speak(text){
+  if (!window.speechSynthesis || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.92;
+    const v = pickVoice();
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch (err) { /* 浏览器不支持就静默跳过 */ }
+}
+
+/* ---------- 按钮 ---------- */
+els.start.addEventListener('click', () => startSession(currentPool(), state.count));
+els.next.addEventListener('click', nextQuestion);
+els.quit.addEventListener('click', finish);
+els.speak.addEventListener('click', () => {
+  const q = state.queue[state.i];
+  if (q && state.mode === 'en2cn') speak(q.item.w);
+});
+els.again.addEventListener('click', () => startSession(currentPool(), state.count));
+els.retryWrong.addEventListener('click', () => {
+  const pool = state.sessionWrong.filter((v, i, a) => a.indexOf(v) === i);
+  startSession(pool, pool.length);
+});
+els.backSetup.addEventListener('click', () => {
+  els.result.classList.add('hidden');
+  els.setup.classList.remove('hidden');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+/* 错词本 */
+els.openWrong.addEventListener('click', () => {
+  els.wrongList.textContent = '';
+  const items = [...state.wrong.values()].sort((a, b) => b.times - a.times).map(x => x.item);
+  els.wrongList.appendChild(buildWrongList(items, '还没有错词。答错的词会自动记在这里。'));
+  els.drawer.hidden = false;
+  els.closeDrawer.focus();
+});
+els.closeDrawer.addEventListener('click', () => { els.drawer.hidden = true; els.openWrong.focus(); });
+els.drawer.addEventListener('click', e => { if (e.target === els.drawer) els.drawer.hidden = true; });
+els.drillWrong.addEventListener('click', () => {
+  const items = [...state.wrong.values()].map(x => x.item);
+  if (!items.length) return;
+  els.drawer.hidden = true;
+  startSession(items, items.length);
+});
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !els.drawer.hidden) {
+    els.drawer.hidden = true;
+    els.openWrong.focus();
+    return;
+  }
+  if (!els.drawer.hidden) return;
+  if (els.quiz.classList.contains('hidden')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  const k = e.key;
+  if (/^[1-4]$/.test(k)) { e.preventDefault(); choose(Number(k) - 1); return; }
+  const lower = k.toLowerCase();
+  if (lower === 'a' || lower === 'b' || lower === 'c' || lower === 'd') {
+    e.preventDefault();
+    choose('abcd'.indexOf(lower));
+    return;
+  }
+  if (k === ' ' || k === 'Enter') {
+    if (!els.next.hidden) { e.preventDefault(); nextQuestion(); }
+    return;
+  }
+  if (lower === 's') { e.preventDefault(); els.speak.click(); }
+});
+
+updateBadge();
+</script>
+</body>
+</html>
